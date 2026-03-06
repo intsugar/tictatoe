@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate PWA Icons</title></head>
+<body>
+<p>Right-click each image below and "Save image as..." to save the PNG icons.</p>
+<h3>icon-192.png</h3>
+<canvas id="c192" width="192" height="192"></canvas>
+<h3>icon-512.png</h3>
+<canvas id="c512" width="512" height="512"></canvas>
+<script>
+function drawIcon(canvas) {
+    const s = canvas.width;
+    const ctx = canvas.getContext('2d');
+    const r = s * 0.156; // corner radius
+
+    // Background
+    ctx.beginPath();
+    ctx.roundRect(0, 0, s, s, r);
+    ctx.fillStyle = '#667eea';
+    ctx.fill();
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = s * 0.02;
+    ctx.lineCap = 'round';
+    const g = [s * 0.363, s * 0.637]; // grid positions
+    g.forEach(x => {
+        ctx.beginPath(); ctx.moveTo(x, s * 0.11); ctx.lineTo(x, s * 0.89); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s * 0.11, x); ctx.lineTo(s * 0.89, x); ctx.stroke();
+    });
+
+    // X and O drawing helpers
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = s * 0.031;
+
+    function drawX(cx, cy, arm) {
+        ctx.beginPath(); ctx.moveTo(cx - arm, cy - arm); ctx.lineTo(cx + arm, cy + arm); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + arm, cy - arm); ctx.lineTo(cx - arm, cy + arm); ctx.stroke();
+    }
+    function drawO(cx, cy, radius) {
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    const cell = s * 0.236; // cell center offset
+    const arm = s * 0.065;
+    const oR = s * 0.074;
+
+    drawX(cell, cell, arm);
+    drawX(s - cell, s - cell, arm);
+    drawO(s / 2, s / 2, oR);
+    drawO(s / 2, cell, oR);
+}
+
+drawIcon(document.getElementById('c192'));
+drawIcon(document.getElementById('c512'));
+
+// Auto-download
+['c192','c512'].forEach(id => {
+    const canvas = document.getElementById(id);
+    const size = canvas.width;
+    const link = document.createElement('a');
+    link.download = `icon-${size}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+});
+</script>
+</body>
+</html>
